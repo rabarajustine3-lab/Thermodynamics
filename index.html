@@ -3,74 +3,105 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Heat Transfer Lab</title>
 <meta name="description" content="Interactive Grade 11 physics model: phase changes, the first law of thermodynamics, kinetic theory, and conduction, convection and radiation.">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<meta property="og:title" content="Heat Transfer Lab">
+<meta property="og:description" content="Add or remove heat and watch where the energy goes: temperature, phase change, or work done by a gas.">
+<meta name="theme-color" content="#f3f6fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1626" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%A5%3C/text%3E%3C/svg%3E">
+<script>try{var s=localStorage.getItem('theme');if(s==='light'||s==='dark')document.documentElement.dataset.theme=s}catch(e){}</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
-:root{--bg:#f3f6fa;--card:#fff;--ink:#14213d;--mute:#5b6781;--line:#d5dce8;--ice:#2f80c8;--hot:#e4572e;--gas:#1f9d8a;--gold:#c58b00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1626;--card:#16213a;--ink:#e8edf7;--mute:#9aa6bf;--line:#2a3856;--ice:#5aa7ee;--hot:#ff7a52;--gas:#47c9b4;--gold:#e8b53a}}
-:root[data-theme="dark"]{--bg:#0e1626;--card:#16213a;--ink:#e8edf7;--mute:#9aa6bf;--line:#2a3856;--ice:#5aa7ee;--hot:#ff7a52;--gas:#47c9b4;--gold:#e8b53a}
+:root{--bg:#f3f6fa;--card:#fff;--ink:#14213d;--mute:#5b6781;--line:#d5dce8;--ice:#2f80c8;--hot:#e4572e;--gas:#1f9d8a;--gold:#c58b00;
+ --gas-text:#0f7a6a;--hot-btn:#c4401b;--ice-btn:#1f6bb0;--on-btn:#fff;--shadow:0 1px 2px rgba(20,33,61,.06),0 6px 18px rgba(20,33,61,.06);box-sizing:border-box;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1626;--card:#16213a;--ink:#e8edf7;--mute:#9aa6bf;--line:#2a3856;--ice:#5aa7ee;--hot:#ff7a52;--gas:#47c9b4;--gold:#e8b53a;--gas-text:#47c9b4;--hot-btn:#ff8a63;--ice-btn:#6db3f2;--on-btn:#0e1626;--shadow:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1626;--card:#16213a;--ink:#e8edf7;--mute:#9aa6bf;--line:#2a3856;--ice:#5aa7ee;--hot:#ff7a52;--gas:#47c9b4;--gold:#e8b53a;--gas-text:#47c9b4;--hot-btn:#ff8a63;--ice-btn:#6db3f2;--on-btn:#0e1626;--shadow:none;color-scheme:dark}
 *{box-sizing:inherit}html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:940px;margin:0 auto;padding:20px 16px 40px}
-h1{font-size:1.7rem;margin:0 0 4px;letter-spacing:-.01em}
-.sub{color:var(--mute);margin:0 0 12px;max-width:64ch}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:960px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(40px + env(safe-area-inset-bottom,0px))}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.eyebrow{margin:0 0 2px;color:var(--mute);font-size:.78rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+h1{font-size:1.8rem;line-height:1.15;margin:0 0 6px;letter-spacing:-.015em}
+h2{font-size:1.1rem}
+.sub{color:var(--mute);margin:0;max-width:64ch}
 .top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{padding:7px 16px;border:0;background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-nav{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
-nav button{flex:1;min-width:130px;padding:10px 10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
-nav button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{flex:1;min-width:130px;padding:10px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-weight:600;cursor:pointer;box-shadow:var(--shadow);transition:background .15s,border-color .15s}
+.tabs button:hover{border-color:var(--ice)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
-section{display:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+section{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
 section.on{display:block}
-.row{display:flex;gap:16px;flex-wrap:wrap}.col{flex:1;min-width:270px}
+.row{display:flex;gap:18px;flex-wrap:wrap}.col{flex:1;min-width:270px}
 label{display:block;font-weight:600;margin:10px 0 2px}
-input[type=range]{width:100%}
-canvas{width:100%;display:block;background:var(--bg);border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+input[type=range]{width:100%;accent-color:var(--ice)}
+canvas{width:100%;display:block;background:var(--bg);border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
 canvas.g{height:300px;cursor:grab;touch-action:none}canvas.g:active{cursor:grabbing}
 #cv1{height:300px}#pc{height:220px}#cv2{height:220px}#cv3{height:260px}#cv4{height:230px}
 .work{border:1px dashed var(--line);border-radius:8px;padding:8px 12px;margin:10px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.try{color:var(--mute);font-size:.92rem;margin:0 0 12px}.try b{color:var(--ink)}
+.try{color:var(--mute);font-size:.95rem;margin:0 0 14px;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--ice) 9%,transparent)}.try b{color:var(--ink)}
 #tb tr[data-k]{cursor:pointer}#tb tr[data-k]:hover td{background:color-mix(in srgb,var(--ice) 12%,transparent)}
 #tb button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
 .ledger td:not(:first-child),.ledger th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
-.q p{margin:6px 0}@media(max-width:620px){#a .col:last-child{order:-1}#pc{height:170px}#cv1{height:220px}canvas.g{height:260px}}progress{width:100%;accent-color:var(--gas)}.h{display:none!important}
+@media(max-width:620px){#a .col:last-child{order:-1}#pc{height:170px}#cv1{height:220px}canvas.g{height:260px}h1{font-size:1.5rem}}
+.h{display:none!important}
 .note{color:var(--mute);font-size:.92rem;max-width:70ch}
 table{border-collapse:collapse;width:100%;font-size:.92rem;margin-top:8px}
-td,th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}
+td,th{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left}
 td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}
 tr.cur td{font-weight:700;background:color-mix(in srgb,var(--gold) 18%,transparent)}
 .stat{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.stat div{flex:1;min-width:96px;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.stat div{flex:1;min-width:96px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg)}
 .stat b{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums}
 .stat span{color:var(--mute);font-size:.82rem}
+#ph::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;margin-right:.4em;vertical-align:.08em;background:var(--mute)}
+#ph[data-p=Solid]::before{background:var(--ice)}#ph[data-p=Liquid]::before{background:var(--gas)}#ph[data-p=Gas]::before{background:var(--hot)}#ph[data-p=Melting]::before,#ph[data-p=Boiling]::before{background:var(--gold)}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.btn,.btns button,select{padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
-.btns .heat{background:var(--hot);color:#fff;border-color:var(--hot);font-weight:600}
-.btns .cool{background:var(--ice);color:#fff;border-color:var(--ice);font-weight:600}
-.law{border-left:4px solid var(--gold);padding:6px 12px;margin:10px 0;background:color-mix(in srgb,var(--gold) 10%,transparent)}
-.ok{color:var(--gas);font-weight:700}#msg{min-height:1.4em;color:var(--hot);font-size:.9rem}
+.btn,.btns button,select{min-height:42px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+select{max-width:100%}
+.btns .heat{background:var(--hot-btn);color:var(--on-btn);border-color:var(--hot-btn);font-weight:600}
+.btns .cool{background:var(--ice-btn);color:var(--on-btn);border-color:var(--ice-btn);font-weight:600}
+.btn:hover,.btns button:hover{filter:brightness(1.07)}
+.law{border-left:4px solid var(--gold);padding:6px 12px;margin:10px 0;background:color-mix(in srgb,var(--gold) 10%,transparent);border-radius:0 8px 8px 0}
+.ok{color:var(--gas-text);font-weight:700}#msg{min-height:1.4em;color:var(--hot-btn);font-size:.9rem}
 details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0}summary{cursor:pointer;font-weight:600}
-.q{margin:14px 0}.q .btns button.right{background:var(--gas);color:#fff;border-color:var(--gas)}.q .btns button.wrong{background:var(--hot);color:#fff;border-color:var(--hot)}
-.big{font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}
-.credits{margin-top:20px;border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:12px;background:var(--card);padding:14px 18px}.credits h2{margin:0 0 6px;font-size:1.1rem}.credits p{margin:2px 0}.credits .cl{color:var(--mute);font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}.credits ul{margin:4px 0 8px;padding-left:20px}
+.ebar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--bg);border:1px solid var(--line)}
+.ebar span{display:block;height:100%;transition:width .2s}
+.ebar .s{background:var(--ice)}.ebar .l{background:var(--hot)}.ebar .u{background:var(--gas)}.ebar .w{background:var(--gold)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--mute);margin:6px 0 0;font-variant-numeric:tabular-nums}
+.sw{display:inline-block;width:.7em;height:.7em;border-radius:2px;margin-right:5px}
+.sw.s{background:var(--ice)}.sw.l{background:var(--hot)}.sw.u{background:var(--gas)}.sw.w{background:var(--gold)}
+.split{margin:12px 0 4px}.split .ttl{font-weight:600;font-size:.92rem;margin-bottom:4px}
+.cmp td:nth-child(2){width:46%}
+.mbar{height:10px;border-radius:5px;background:var(--bg);overflow:hidden;min-width:70px}.mbar i{display:block;height:100%;background:var(--ice)}
+tr.cur .mbar i{background:var(--hot)}
+.thm{white-space:nowrap}
+.credits{margin-top:20px;border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:14px;background:var(--card);padding:14px 18px;box-shadow:var(--shadow)}
+.credits h2{margin:0 0 8px}.credits p{margin:2px 0}.credits .cl{color:var(--mute);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}.credits ul{margin:4px 0 8px;padding-left:20px}
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 24px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><main>
-<h1>Heat Transfer Lab</h1>
-<p class="sub">Add or remove heat and watch where the energy goes: into temperature, into changing phase, or into a gas that heats and does work.</p>
+<noscript><p class="try">This lab needs JavaScript. Please enable it to run the simulations.</p></noscript>
+<header class="hd">
+<div><p class="eyebrow">Grade 11 Physics · Interactive model</p><h1>Heat Transfer Lab</h1>
+<p class="sub">Add or remove heat and watch where the energy goes: into temperature, into changing phase, or into a gas that heats and does work.</p></div>
+<button type="button" class="btn thm" id="th">☾ Dark</button>
+</header>
 <div class="top" id="top">
 <div class="seg" role="group" aria-label="View mode"><button id="v2" aria-pressed="true">2D</button><button id="v3" aria-pressed="false">3D</button></div>
 <label class="h" id="arl" style="margin:0;font-weight:400"><input type="checkbox" id="ar" checked> Auto-rotate</label>
 <span class="note h" id="hint">Drag or flick to rotate, scroll to zoom, double-click to reset the view.</span>
 <span id="msg3" class="note" role="status"></span>
 </div>
-<nav role="tablist">
-<button role="tab" aria-selected="true" data-t="a">1. Phase change</button>
-<button role="tab" aria-selected="false" data-t="b">2. Gas and first law</button>
-<button role="tab" aria-selected="false" data-t="c">3. Transfer modes</button>
-<button role="tab" aria-selected="false" data-t="d">4. Quiz and glossary</button>
-</nav>
+<div class="tabs" role="tablist" aria-label="Lab modules">
+<button role="tab" id="t-a" aria-controls="a" aria-selected="true" data-t="a">1. Phase change</button>
+<button role="tab" id="t-b" aria-controls="b" aria-selected="false" tabindex="-1" data-t="b">2. Gas and first law</button>
+<button role="tab" id="t-c" aria-controls="c" aria-selected="false" tabindex="-1" data-t="c">3. Transfer modes</button>
+</div>
 
-<section id="a" class="on">
+<section id="a" class="on" role="tabpanel" aria-labelledby="t-a">
 <p class="try"><b>Try this:</b> press Heat and watch the thermometer reading during melting and boiling. Which stage needs the most energy?</p>
 <div class="row"><div class="col">
 <label for="sub">Substance (approximate data)</label>
@@ -81,14 +112,18 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
 <input id="q" type="range" min="0" max="1000" step="any" value="0">
 <div class="btns"><button type="button" class="heat" id="aH" aria-pressed="false">▶ Heat</button><button type="button" class="cool" id="aC" aria-pressed="false">▶ Cool</button><button type="button" id="aR">Reset</button></div>
 <div class="stat"><div><b id="T"></b><span>Temperature</span></div><div><b id="ph"></b><span>Phase</span></div><div><b id="sens"></b><span>Heat used as sensible</span></div></div>
+<div class="split"><div class="ttl">Where the added heat has gone</div>
+<div class="ebar" aria-hidden="true"><span class="s" id="ebs"></span><span class="l" id="ebl"></span></div>
+<div class="legend"><span><i class="sw s"></i>Sensible (temperature) <b id="esk">0</b> kJ</span><span><i class="sw l"></i>Latent (phase change) <b id="elk">0</b> kJ</span></div></div>
 <div class="work" id="wk"></div>
 <div class="law"><b>Sensible heat:</b> Q = m·c·ΔT (temperature changes).<br><b>Latent heat:</b> Q = m·L (temperature stays constant while the phase changes).</div>
-</div><div class="col"><canvas id="g1" class="g h" aria-label="3D particles changing phase"></canvas><canvas id="pc" role="img" aria-label="2D particles changing phase"></canvas><canvas id="cv1" role="img" aria-label="Heating curve: temperature versus heat added"></canvas><p class="note">Blue lines: temperature rises (sensible heat). Red flat lines: phase changes (latent heat). Select a stage in the table to jump to it.</p></div></div>
+</div><div class="col"><canvas id="g1" class="g h" aria-label="3D particles changing phase"></canvas><canvas id="pc" role="img" aria-label="2D particles changing phase"></canvas><canvas id="cv1" role="img" aria-label="Heating curve: temperature versus heat added"></canvas><p class="note">Blue lines: temperature rises (sensible heat). Red flat lines on the shaded bands: phase changes (latent heat). Select a stage in the table to jump to it.</p></div></div>
 <table><thead><tr><th>Stage</th><th>Formula</th><th>Heat needed (kJ)</th></tr></thead><tbody id="tb"></tbody></table>
+<details><summary>Which stage needed the most energy?</summary><p class="note" id="big"></p></details>
 <details><summary>What am I looking at?</summary><p class="note">In the particle view, blue particles are solid (vibrating in a lattice), teal are liquid (sliding past each other), orange are gas (fast, filling the container). During melting and boiling, added heat converts particles one by one; their speed, and so the temperature, does not rise until the change finishes. Faster particles mean higher temperature (kinetic theory).</p></details>
 </section>
 
-<section id="b">
+<section id="b" role="tabpanel" aria-labelledby="t-b">
 <p class="try"><b>Try this:</b> reset, then add heat once at constant volume. Reset and repeat at constant pressure. Why is the temperature rise smaller the second time?</p>
 <div class="row"><div class="col">
 <canvas id="g2" class="g h" aria-label="3D gas particles in a cylinder with a piston"></canvas>
@@ -101,6 +136,10 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
 <div class="law" id="pinfo"></div>
 <div class="stat"><div><b id="gT"></b><span>T (K)</span></div><div><b id="gV"></b><span>V (L)</span></div><div><b id="gP"></b><span>P (kPa)</span></div></div>
 <div class="stat"><div><b id="gK"></b><span>Avg KE per atom (10⁻²¹ J)</span></div><div><b id="gR"></b><span>v rms (m/s)</span></div></div>
+<div class="split"><div class="ttl">Where did the last step's heat go?</div>
+<div class="ebar" aria-hidden="true"><span class="u" id="fbu"></span><span class="w" id="fbw"></span></div>
+<div class="legend"><span><i class="sw u"></i>Internal energy ΔU</span><span><i class="sw w"></i>Work W</span></div>
+<p class="note" id="splt" style="margin:6px 0 0" aria-live="polite"></p></div>
 <table class="ledger"><thead><tr><th>First law ledger (J)</th><th>Last step</th><th>Total</th></tr></thead><tbody>
 <tr><td>Heat added to gas, Q</td><td id="sQ"></td><td id="lQ"></td></tr>
 <tr><td>Work done by gas, W</td><td id="sW"></td><td id="lW"></td></tr>
@@ -112,7 +151,7 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
 <p class="note">0.1 mol of argon, treated as a monatomic ideal gas (C<sub>v</sub> = 3/2 R, C<sub>p</sub> = 5/2 R). Particle colour shifts from blue-green toward red as the gas heats.</p>
 </section>
 
-<section id="c">
+<section id="c" role="tabpanel" aria-labelledby="t-c">
 <p class="try"><b>Try this:</b> compare copper with wood in conduction. In radiation, make the surroundings hotter than the object.</p>
 <label for="md">Heat transfer mode</label>
 <select id="md"><option value="cond">Conduction (through a solid)</option><option value="conv">Convection (fluid motion)</option><option value="rad">Radiation (electromagnetic)</option></select>
@@ -121,24 +160,15 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
 <div class="row"><div class="col" id="cin"></div><div class="col">
 <div class="stat"><div><b id="cP"></b><span>Heat flow rate</span></div><div><b id="cT"></b><span>Time to transfer 1 kJ</span></div></div>
 <div class="work" id="cw"></div><p class="note" id="cx"></p></div></div>
+<div id="cmpbox"><h2 style="margin:14px 0 0;font-size:1rem">Every material at these settings</h2>
+<table class="cmp"><tbody id="cmp"></tbody></table>
+<p class="note">Bars use a log scale because the materials differ by thousands of times. The selected material is highlighted.</p></div>
 </section>
 
-<section id="d">
-<h2 style="margin-top:0">Quiz <span class="note" id="sc"></span></h2><progress id="pg" max="10" value="0" aria-label="Questions answered"></progress><div id="qz"></div><div class="btns"><button type="button" id="again">Try again</button></div>
-<h2>Glossary</h2>
-<details><summary>Sensible heat</summary><p class="note">Heat that changes the temperature of a substance without changing its phase: Q = mcΔT.</p></details>
-<details><summary>Conduction, convection and radiation</summary><p class="note">Conduction passes energy between neighbouring particles. Convection carries it with a moving fluid. Radiation carries it as electromagnetic waves and can cross a vacuum.</p></details>
-<details><summary>Kinetic theory of gases</summary><p class="note">Gas particles move randomly. Their average translational kinetic energy is proportional to absolute temperature: (3/2)k<sub>B</sub>T.</p></details>
-<details><summary>Specific heat capacity (c)</summary><p class="note">Heat needed to raise 1 kg of a substance by 1 K. Water is high (4.186 kJ/kg·K), which is why it heats slowly.</p></details>
-<details><summary>Latent heat (L)</summary><p class="note">Heat per kilogram needed to change phase with no temperature change. Vaporization needs about 7 times more than melting for water.</p></details>
-<details><summary>Internal energy (U)</summary><p class="note">Total microscopic kinetic and potential energy of the particles. For a monatomic ideal gas, U = (3/2)nRT.</p></details>
-<details><summary>Work (W) and sign convention</summary><p class="note">Here W is work done by the gas. Expansion gives W &gt; 0 and uses up energy; compression gives W &lt; 0.</p></details>
-<details><summary>Adiabatic process</summary><p class="note">No heat crosses the boundary (Q = 0). Compressing heats the gas; expanding cools it.</p></details>
-</section>
 <footer class="credits"><h2>Credits</h2>
-<p class="cl">Subject and class</p><p>Physics — Grade 11, Argon</p>
-<p class="cl" style="margin-top:8px">Teacher</p><p>Gerome Allado Layaoen</p>
-<p class="cl" style="margin-top:8px">Group members</p><ul><li>Justine Rabara</li><li>Ian Jaden Morales</li></ul>
+<div class="cg"><div><p class="cl">Subject and class</p><p>Physics — Grade 11, Argon</p></div>
+<div><p class="cl">Teacher</p><p>Gerome Allado Layaoen</p></div>
+<div><p class="cl">Group members</p><ul><li>Justine Rabara</li><li>Ian Jaden Morales</li></ul></div></div>
 <p class="note">Interactive Educational Model on Heat Transfer: sensible heat, latent heat, gas behavior, the first law of thermodynamics, and the kinetic theory of gases.</p></footer>
 </main>
 <script>
@@ -147,13 +177,23 @@ const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim
 let cur='a',m3=false,sc1=null,sc2=null;
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(still)$('ar').checked=false;
+const redraw=()=>{draw1();drawPV()};
+/* tabs: click, arrow keys, Home and End */
+const tabs=[...document.querySelectorAll('.tabs [role=tab]')],IDS=tabs.map(x=>x.dataset.t);
 function tab(id){cur=id;stopAuto();
- document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===id));
- document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));$('top').classList.toggle('h',id==='c'||id==='d');draw1();drawPV();}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab(b.dataset.t);history.replaceState(null,'','#'+b.dataset.t)});
+ tabs.forEach(x=>{const on=x.dataset.t===id;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1});
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));$('top').classList.toggle('h',id==='c');redraw()}
+const go=id=>{tab(id);history.replaceState(null,'','#'+id)};
+tabs.forEach((b,i)=>{b.onclick=()=>go(b.dataset.t);
+ b.onkeydown=e=>{const n=tabs.length,j=e.key==='ArrowRight'?(i+1)%n:e.key==='ArrowLeft'?(i+n-1)%n:e.key==='Home'?0:e.key==='End'?n-1:-1;
+  if(j>=0){e.preventDefault();go(IDS[j]);tabs[j].focus()}}});
+/* light / dark switch (follows the system until the user picks one) */
+const eff=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+function themeBtn(){const d=eff()==='dark';$('th').textContent=d?'☀ Light':'☾ Dark';$('th').setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode')}
+$('th').onclick=()=>{const t=eff()==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}themeBtn();redraw()};
 function mode(v){m3=v&&!!window.THREE;$('v2').setAttribute('aria-pressed',!m3);$('v3').setAttribute('aria-pressed',m3);
  ['g1','g2','hint','arl'].forEach(i=>$(i).classList.toggle('h',!m3));['pc','cv2'].forEach(i=>$(i).classList.toggle('h',m3));
- $('msg3').textContent=v&&!window.THREE?'3D could not load (check your internet connection), so the lab is staying in 2D.':'';draw1();drawPV();}
+ $('msg3').textContent=v&&!window.THREE?'3D is not available yet (it may still be loading, or you may be offline), so the lab is staying in 2D.':'';redraw()}
 $('v2').onclick=()=>mode(false);$('v3').onclick=()=>mode(true);
 /* sharp canvases on every screen */
 function fit(id){const c=$(id),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return null;const r=Math.min(devicePixelRatio||1,2),W=Math.round(w*r),H=Math.round(h*r);
@@ -188,17 +228,22 @@ let tbKey='',ST=[],TOT=1,auto=0;
 function draw1(){
  const s=SUB[+$('sub').value],m=+$('m').value,st=ST=stages(m,s),tot=TOT=st.reduce((a,x)=>a+x.q,0);
  $('q').max=tot;const Q=Math.max(0,Math.min(+$('q').value,tot));
- $('mv').textContent=m.toFixed(1);$('qv').textContent=Q.toFixed(0);
+ $('mv').textContent=m.toFixed(1);$('qv').textContent=Q.toFixed(tot<50?1:0);
  let rem=Q,T=s.mp-20,ph='Solid',c=0,sens=0,fr=0,u=0;
  for(let i=0;i<5;i++){const x=st[i];u=Math.min(rem,x.q);fr=x.q?u/x.q:1;T=x.t0+(x.t1-x.t0)*fr;ph=x.ph;c=i;if(x.s)sens+=u;rem-=u;if(rem<=1e-9)break;}
  M1.T=T;M1.f=Q/tot;M1.m=c>1?1:c===1?fr:0;M1.b=c>3?1:c===3?fr:0;
- $('T').textContent=T.toFixed(1)+' °C';$('ph').textContent=ph;$('sens').textContent=Q?Math.round(sens/Q*100)+'%':'—';
+ $('T').textContent=T.toFixed(1)+' °C';$('ph').textContent=ph;$('ph').dataset.p=ph;$('sens').textContent=Q?Math.round(sens/Q*100)+'%':'—';
+ const lat=Math.max(0,Q-sens);
+ $('ebs').style.width=(Q?sens/Q*100:0)+'%';$('ebl').style.width=(Q?lat/Q*100:0)+'%';$('esk').textContent=sens.toFixed(1);$('elk').textContent=lat.toFixed(1);
  const x=st[c];
  $('wk').innerHTML=`<b>Stage ${c+1} of 5: ${x.ph}</b><br>`+(x.s?`Q = m·c·ΔT = ${m.toFixed(1)} × ${x.k} × ${(T-x.t0).toFixed(1)} = <b>${u.toFixed(1)} kJ</b>`
   :`Q = m<sub>changed</sub>·L = ${(m*fr).toFixed(2)} × ${x.k} = <b>${u.toFixed(1)} kJ</b> (${Math.round(fr*100)}% ${x.v})`);
  const key=s.n+m;
- if(key!==tbKey){tbKey=key;$('tb').innerHTML=st.map((x,k)=>`<tr data-k="${k}"><td><button type="button">${x.n}</button></td><td>${x.f}</td><td>${x.q.toFixed(1)}</td></tr>`).join('')+`<tr><td><b>Total</b></td><td></td><td>${tot.toFixed(1)}</td></tr>`}
+ if(key!==tbKey){tbKey=key;$('tb').innerHTML=st.map((x,k)=>`<tr data-k="${k}"><td><button type="button">${x.n}</button></td><td>${x.f}</td><td>${x.q.toFixed(1)}</td></tr>`).join('')+`<tr><td><b>Total</b></td><td></td><td>${tot.toFixed(1)}</td></tr>`;
+  const mx=st.reduce((a,x)=>x.q>a.q?x:a);
+  $('big').innerHTML=`<b>${mx.n}</b> needs the most: ${mx.q.toFixed(1)} kJ, which is ${Math.round(mx.q/tot*100)}% of the ${tot.toFixed(1)} kJ total. Latent heat is large because the particles must be pulled apart, not just sped up.`}
  [...$('tb').rows].forEach((r,k)=>r.classList.toggle('cur',k===c&&Q>0));
+ const lab=`Heating curve for ${m.toFixed(1)} kg of ${s.n.toLowerCase()}. ${Q.toFixed(0)} kJ added: ${T.toFixed(0)} °C, ${ph.toLowerCase()}.`,cvs=$('cv1');if(cvs.getAttribute('aria-label')!==lab)cvs.setAttribute('aria-label',lab);
  const f=fit('cv1');if(!f)return;const{g,w,h}=f,L=50,B=34,R=14,Tp=14,t0=s.mp-20,t1=s.bp+50;
  const X=q=>L+q/tot*(w-L-R),Y=t=>h-B-(t-t0)/(t1-t0)*(h-B-Tp);
  g.fillStyle=css('--mute');g.strokeStyle=css('--line');g.lineWidth=1;
@@ -207,6 +252,9 @@ function draw1(){
  const dx=nice(tot/(w<420?3:5));g.textAlign='center';
  for(let q=0;q<=tot;q+=dx)g.fillText(+q.toFixed(1),X(q),h-B+15);
  g.fillText('Heat added (kJ)',(L+w-R)/2,h-5);g.textAlign='left';
+ /* shaded bands mark the phase changes */
+ let a0=0;st.forEach(x=>{if(!x.s){const x1=X(a0),x2=X(a0+x.q);g.save();g.globalAlpha=.1;g.fillStyle=css('--hot');g.fillRect(x1,Tp,x2-x1,h-B-Tp);g.restore();
+  if(x2-x1>48){g.fillStyle=css('--mute');g.textAlign='center';g.fillText(x.v==='melted'?'Melting':'Boiling',(x1+x2)/2,Tp+12);g.textAlign='left'}}a0+=x.q});
  let a=0;g.lineWidth=3;g.lineCap='round';st.forEach(x=>{g.strokeStyle=x.s?css('--ice'):css('--hot');g.beginPath();g.moveTo(X(a),Y(x.t0));g.lineTo(X(a+x.q),Y(x.t1));g.stroke();a+=x.q});
  g.fillStyle=css('--gold');g.strokeStyle=css('--ink');g.lineWidth=2;g.beginPath();g.arc(X(Q),Y(T),7,0,7);g.fill();g.stroke();
 }
@@ -246,7 +294,7 @@ const COL=[[.35,.65,.93],[.28,.79,.71],[1,.48,.32]];
 function up1(dt,t){const sf=Math.sqrt(Math.max(.3,(M1.T+273)/300)),tt=t/1000,p=P1.p;
  for(let i=0;i<N1;i++){const r=RK[i],st=M1.b>r?2:M1.m>r?1:0,o=i*3;
   if(st===0){const am=.02+.012*sf;p[o]=H[i][0]+am*Math.sin(tt*9+i);p[o+1]=H[i][1]+am*Math.sin(tt*8+i*2);p[o+2]=H[i][2]+am*Math.sin(tt*7+i*3)}
-  else{const sp=(st?1.5:.5)*sf*dt,v=V1[i],ymax=st===2?1.1:.15;
+  else{const sp=(st===2?1.5:.5)*sf*dt,v=V1[i],ymax=st===2?1.1:.15;
    for(let k=0;k<3;k++)p[o+k]+=v[k]*sp;
    if(p[o+1]<-1.1){p[o+1]=-1.1;v[1]=Math.abs(v[1])}if(p[o+1]>ymax){p[o+1]=ymax;v[1]=-Math.abs(v[1])}
    const rr=Math.hypot(p[o],p[o+2]);if(rr>.9){p[o]*=.9/rr;p[o+2]*=.9/rr;v[0]*=-1;v[2]*=-1}}
@@ -281,7 +329,14 @@ function upd(){$('gT').textContent=S.T.toFixed(0);$('gV').textContent=S.V.toFixe
  $('gK').textContent=(1.5*kB*S.T*1e21).toFixed(2);$('gR').textContent=Math.sqrt(3*kB*S.T/mAtom).toFixed(0);
  const dU=Cv*(S.T-T0),l=last2||{Q:0,W:0,U:0};$('lQ').textContent=num(S.Q);$('lW').textContent=num(S.W);$('lU').textContent=num(dU);
  $('sQ').textContent=num(l.Q);$('sW').textContent=num(l.W);$('sU').textContent=num(l.U);
- $('sC').textContent=chk(l.Q-l.W-l.U);$('lC').textContent=chk(S.Q-S.W-dU);drawPV()}
+ $('sC').textContent=chk(l.Q-l.W-l.U);$('lC').textContent=chk(S.Q-S.W-dU);
+ /* split of the last step's heat between internal energy and work */
+ let fu=0,fw=0,tx='Take a step to see how the heat is shared.';
+ if(last2){if(Math.abs(l.Q)>.5){fu=Math.max(0,Math.min(1,l.U/l.Q));fw=Math.max(0,Math.min(1,l.W/l.Q));
+   const sg=x=>num(x).replace('-','−');
+   tx=`Q = ${sg(l.Q)} J splits into ΔU = ${sg(l.U)} J (${Math.round(fu*100)}%) and W = ${sg(l.W)} J (${Math.round(fw*100)}%).`}
+  else tx=`Q = 0, so ΔU = −W: the gas ${l.W>0?'spends':'gains'} ${num(Math.abs(l.W))} J of internal energy ${l.W>0?'doing work':'from the work done on it'}.`}
+ $('fbu').style.width=fu*100+'%';$('fbw').style.width=fw*100+'%';$('splt').textContent=tx;drawPV()}
 function drawPV(){const f=fit('cv3');if(!f||!S)return;const{g,w,h}=f,L=48,B=34,Tp=22;
  const dy=nice(Math.max(400,...path.map(q=>q[1]))/4),ym=Math.ceil(Math.max(400,...path.map(q=>q[1]))*1.05/dy)*dy,X=v=>L+v/5.2*(w-L-12),Y=p=>h-B-p/ym*(h-B-Tp);
  g.strokeStyle=css('--line');g.fillStyle=css('--mute');g.lineWidth=1;g.textAlign='right';
@@ -314,7 +369,6 @@ function up2(dt){GL*=Math.pow(.35,dt);Ld+=(0.5+S.V/5*3.1-Ld)*Math.min(1,dt*6);co
  for(let i=0;i<N2;i++){const o=i*3,v=VP[i];for(let k=0;k<3;k++)p[o+k]+=v[k]*sp;
   if(p[o]<-2){p[o]=-2;v[0]=Math.abs(v[0])}if(p[o]>-2+Ld){p[o]=-2+Ld;v[0]=-Math.abs(v[0])}
   for(const k of[1,2]){if(p[o+k]<-.75){p[o+k]=-.75;v[k]=Math.abs(v[k])}if(p[o+k]>.75){p[o+k]=.75;v[k]=-Math.abs(v[k])}}}
- 
  const col=new THREE.Color().setHSL(.48-.48*(S.T-100)/1400,.75,.55);for(let i=0;i<N2;i++)P2.c.set([col.r,col.g,col.b],i*3);P2.sync();
  boxL.scale.x=glass.scale.x=heater.scale.x=Ld;boxL.position.x=glass.position.x=heater.position.x=-2+Ld/2;heater.material.color.setRGB(.45+.55*Math.max(GL,0),.45-.15*Math.abs(GL),.45+.55*Math.max(-GL,0));pist.position.x=-2+Ld+.06;rod.position.x=-2+Ld+.76}
 
@@ -327,14 +381,18 @@ function build(){const c=CM[$('md').value];$('ceq').innerHTML='<b>'+c.eq+'</b>';
  $('cin').innerHTML=($('md').value==='cond'?'<label for="mat">Material (k in W/m·K)</label><select id="mat">'+Object.keys(MAT).map(k=>`<option>${k} (${MAT[k]})</option>`).join('')+'</select>':'')+
  c.f.map(f=>`<label for="i_${f[0]}">${f[1]}: <span id="o_${f[0]}">${f[5]}</span></label><input id="i_${f[0]}" type="range" min="${f[2]}" max="${f[3]}" step="${f[4]}" value="${f[5]}">`).join('');
  $('cin').querySelectorAll('input,select').forEach(e=>e.oninput=calc);calc()}
-const watts=P=>P>=1000?(P/1000).toFixed(2)+' kW':P.toFixed(P<10?2:0)+' W';
-const dur=t=>t<1?t.toFixed(3)+' s':t<120?t.toFixed(1)+' s':t<7200?(t/60).toFixed(1)+' min':(t/3600).toFixed(1)+' h';
+const watts=P=>P===0?'0 W':P>=1000?(P/1000).toFixed(2)+' kW':P>=10?P.toFixed(0)+' W':P>=.01?P.toFixed(2)+' W':(P*1000).toFixed(P<1e-4?3:2)+' mW';
+const dur=t=>t<1?t.toFixed(3)+' s':t<120?t.toFixed(1)+' s':t<7200?(t/60).toFixed(1)+' min':t<172800?(t/3600).toFixed(1)+' h':(t/86400).toFixed(1)+' days';
 let F={v:{},k:0,P:0};
 function calc(){const c=CM[$('md').value],v={};c.f.forEach(f=>{v[f[0]]=+$('i_'+f[0]).value;$('o_'+f[0]).textContent=v[f[0]]});
  const k=$('mat')?MAT[$('mat').value.split(' (')[0]]:0,Pr=c.fn(v,k),P=Math.abs(Pr);F={v,k,P:Pr};
  $('cP').textContent=watts(P);$('cT').textContent=P>0?dur(1000/P):'never';
  $('cw').innerHTML=`Q̇ = ${c.w(v,k)} = <b>${Pr<0?'−':''}${watts(P)}</b>`;
- $('cx').textContent=c.x+(Pr<0?' Net flow is reversed: the surroundings are hotter, so the object gains heat.':'')}
+ $('cx').textContent=c.x+(Pr<0?' Net flow is reversed: the surroundings are hotter, so the object gains heat.':'');cmpTable()}
+/* conduction only: every material side by side at the current A, ΔT and L */
+function cmpTable(){const on=$('md').value==='cond';$('cmpbox').classList.toggle('h',!on);if(!on||!$('mat'))return;
+ const v=F.v,names=Object.keys(MAT),Ps=names.map(k=>MAT[k]*v.A*v.dT/v.L),lo=Math.min(...Ps),hi=Math.max(...Ps),sel=$('mat').value.split(' (')[0];
+ $('cmp').innerHTML=names.map((k,i)=>`<tr class="${k===sel?'cur':''}"><td>${k} (k = ${MAT[k]})</td><td><div class="mbar"><i style="width:${(3+97*Math.log(Ps[i]/lo)/Math.log(hi/lo)).toFixed(1)}%"></i></div></td><td>${watts(Ps[i])}</td></tr>`).join('')}
 $('md').onchange=build;
 /* animated diagram: speed follows the heat flow rate on a log scale */
 let ph3=0;
@@ -358,27 +416,6 @@ function modes(dt){const f=fit('cv4');if(!f)return;const{g,w,h}=f,m=$('md').valu
   dot(cx,cy,c,30);g.fillStyle='#fff';g.fillText(v.Th+' K',cx,cy+4);g.fillStyle=ink;g.fillText(P>0?'Net radiation leaves the object':P<0?'Net radiation flows into the object':'No net transfer',w/2,18)}
  g.textAlign='left'}
 
-/* ---------- Quiz ---------- */
-const QZ=[['Why does the temperature stay constant while water boils at 100 °C?',['Heat is lost to the air','Energy goes into overcoming intermolecular forces (latent heat)','Water stops absorbing energy','The thermometer lags'],1,'The added energy changes liquid into gas instead of raising average kinetic energy.'],
-['How much heat raises 2 kg of water by 10 K? (c = 4.186 kJ/kg·K)',['8.4 kJ','41.9 kJ','83.7 kJ','668 kJ'],2,'Q = mcΔT = 2 × 4.186 × 10 = 83.7 kJ.'],
-['How much heat melts 0.5 kg of ice at 0 °C? (L = 334 kJ/kg)',['167 kJ','334 kJ','668 kJ','1130 kJ'],0,'Q = mL = 0.5 × 334 = 167 kJ.'],
-['A gas is heated at constant volume. Where does the heat go?',['Work on the piston','Radiation','Internal energy (ΔU = Q)','Latent heat'],2,'The volume is fixed, so W = 0 and ΔU = Q.'],
-['Which ideal gas process has ΔU = 0?',['Isothermal','Isochoric','Isobaric','Adiabatic'],0,'Internal energy of an ideal gas depends only on temperature.'],
-['A gas takes in 500 J of heat during an isothermal expansion. How much work does it do?',['0 J','200 J','300 J','500 J'],3,'ΔU = 0, so W = Q = 500 J.'],
-['A gas is compressed adiabatically. Its temperature…',['Falls','Stays the same','Rises','Becomes zero'],2,'Q = 0 and work is done on the gas, so ΔU is positive.'],
-['If the absolute temperature of a gas doubles, average KE per atom…',['Stays the same','Doubles','Quadruples','Increases by √2'],1,'Average KE = (3/2)kBT is proportional to T.'],
-['Which type of heat transfer can cross a vacuum?',['Conduction','Convection','Radiation','None of them'],2,'Electromagnetic waves need no medium.'],
-['Radiated power from a hot surface scales with absolute temperature as…',['T','T²','T³','T⁴'],3,'This is the Stefan–Boltzmann law.']];
-let score=0,done=0;
-const LET='ABCD';
-function quiz(){score=done=0;$('sc').textContent='';$('pg').value=0;
- $('qz').innerHTML=QZ.map((q,i)=>{const order=[0,1,2,3].sort(()=>Math.random()-.5);return`<div class="q"><b>${i+1}. ${q[0]}</b><div class="btns">${order.map(j=>`<button type="button" data-q="${i}" data-j="${j}">${q[1][j]}</button>`).join('')}</div><p class="note" aria-live="polite"></p></div>`}).join('')}
-$('qz').onclick=e=>{const b=e.target.closest('button');if(!b||b.parentNode.dataset.d)return;const i=+b.dataset.q,j=+b.dataset.j,ok=j===QZ[i][2],box=b.parentNode;
- box.dataset.d=1;b.classList.add(ok?'right':'wrong');box.querySelector(`[data-j="${QZ[i][2]}"]`).classList.add('right');
- box.nextElementSibling.textContent=(ok?'✓ Correct. ':'✗ Not quite. ')+QZ[i][3];
- done++;if(ok)score++;$('pg').value=done;$('sc').textContent='Score: '+score+' / '+done+(done===QZ.length?' — finished!':'')};
-$('again').onclick=()=>{quiz();$('d').scrollIntoView()};
-
 /* ---------- loop ---------- */
 let last=0;
 function anim(t){const dt=Math.min(.05,(t-last)/1000||0),mv=still?0:dt;last=t;
@@ -388,8 +425,8 @@ function anim(t){const dt=Math.min(.05,(t-last)/1000||0),mv=still?0:dt;last=t;
  else if(cur==='b')gas2d(mv);
  if(cur==='c')modes(mv);
  requestAnimationFrame(anim)}
-$('pr').onchange=setBtns;$('rs').onclick=reset;setBtns();reset();build();quiz();
-tab(['a','b','c','d'].includes(location.hash.slice(1))?location.hash.slice(1):'a');requestAnimationFrame(anim);
-addEventListener('resize',()=>{draw1();drawPV()});
-matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{draw1();drawPV()});
+$('pr').onchange=setBtns;$('rs').onclick=reset;setBtns();reset();build();themeBtn();
+tab(IDS.includes(location.hash.slice(1))?location.hash.slice(1):'a');requestAnimationFrame(anim);
+addEventListener('resize',redraw);
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{themeBtn();redraw()});
 </script></body></html>
